@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Die Block-Detektive</title>
-<link rel="icon" href="assets/favicon.png">
-<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/favicon.png?v=3">
+<link rel="apple-touch-icon" href="assets/icon-180.png?v=3">
 <meta name="theme-color" content="#5d4037">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +19,7 @@
 :root{--fs:22px;--font:'Andika','Lexend',Verdana,sans-serif;--paper:#fdf6e3;--ink:#1d1d1d;--blue:#1565c0;--red:#c62828;--sky:#8fd3ff;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{font-family:var(--font);font-size:var(--fs);line-height:1.5;color:var(--ink);background:var(--sky) url(assets/background.webp) center bottom/cover no-repeat fixed;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font);font-size:var(--fs);line-height:1.5;color:var(--ink);background:var(--sky) url(assets/background.webp?v=3) center bottom/cover no-repeat fixed;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 body.white{--paper:#ffffff}
 body.spacing .read,body.spacing .word,body.spacing .opt,body.spacing .q{letter-spacing:.12em;word-spacing:.3em}
 .px{font-family:'Pixelify Sans','Courier New',monospace}
@@ -125,6 +125,7 @@ input.name{font:inherit;font-size:1.1em;padding:.4em .6em;border:4px solid #000;
 .target{background:#fff59d;outline:3px dashed #f9a825}
 .target .gap{min-width:.9em;background:#fff}
 .sent{display:flex;gap:.5em;align-items:flex-start;padding:.15em .3em;margin:.15em 0;text-align:left}
+.sent.rd{background:#e3f2fd;outline:3px solid #64b5f6}
 .sent.hl{background:#fff59d;outline:4px dashed #f9a825}
 .sent .spk{min-width:40px;min-height:40px;font-size:.75em}
 #fb{min-height:2.4em;margin:10px 0;padding:.35em .6em;font-weight:700;border:4px solid transparent}
@@ -199,7 +200,7 @@ td,th{border:2px solid #000;padding:4px 6px;text-align:left}
 .ore.mined{visibility:hidden}
 .ore.pulse{animation:pulse 1s 3;outline:4px solid #ffd54f}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@page{size:A4 portrait;margin:0}@media print{body{background:#fff}body *{visibility:hidden}#cert,#cert *{visibility:visible}#cert{position:absolute;left:0;top:0;width:100%}#cert .certbox{max-width:none;width:210mm}.noprint{display:none!important}.cert{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@page{size:A4 portrait;margin:8mm}@media print{body{background:#fff}body *{visibility:hidden}#cert,#cert *{visibility:visible}#cert{position:absolute;left:0;top:0;width:100%}#cert .certbox{max-width:none;width:calc((297mm - 16mm) * 1055 / 1491);margin:0 auto}.noprint{display:none!important}.cert{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -210,7 +211,7 @@ td,th{border:2px solid #000;padding:4px 6px;text-align:left}
   <div class="wrap center">
     <h1 class="px" style="margin-top:14px">Die Block-Detektive</h1>
     <div class="px" style="color:#fff;text-shadow:2px 2px 0 #000;font-size:1.1em">Zeitreise in die Silben-Welt</div>
-    <img class="titleimg" src="assets/title.webp" alt="Lio, Mila und Roboterhund Bit vor dem Zeit-Portal">
+    <img class="titleimg" src="assets/title.webp?v=3" alt="Lio, Mila und Roboterhund Bit vor dem Zeit-Portal">
     <div class="ground dirt"></div>
     <div class="panel read" style="text-align:left">
       <div class="q"><button class="spk" data-say-id="story">🔊</button><span id="story">Oh nein! Das Zeit-Portal ist kaputt. Sieben Zeit-Teile sind durch die Zeit geflogen. Hilf Lio, Mila und dem Roboterhund Bit, alle Teile zu finden. Dann kannst du das Portal reparieren und bekommst deine Detektiv-Urkunde!</span></div>
@@ -297,7 +298,7 @@ td,th{border:2px solid #000;padding:4px 6px;text-align:left}
   <div class="wrap center">
     <div class="panel read">
       <div class="q" style="justify-content:center"><button class="spk" id="pSpk">🔊</button><span id="pText"></span></div>
-      <div class="pbox" id="pBox"><img src="assets/portal.webp" alt="Das Zeit-Portal mit sieben leeren Fassungen"></div>
+      <div class="pbox" id="pBox"><img src="assets/portal.webp?v=3" alt="Das Zeit-Portal mit sieben leeren Fassungen"></div>
       <div class="row" style="justify-content:center;margin-top:14px">
         <button class="btn purple" id="pInsert">✨ Teile einsetzen</button>
         <button class="btn gold" id="pCert" style="display:none">📜 Urkunde ansehen</button>
@@ -388,8 +389,8 @@ const SPR={
  bit:['g......g','gg....gg','.gggggg.','.gcggcg.','.gggggg.','..gkkg..','gggggggg','gGggggGg','.g.gg.g.','.k.kk.k.']
 };
 function portalRows(on){const r=[];for(let y=0;y<16;y++){let s='';for(let x=0;x<12;x++){if(x<2||x>9||y<2||y>13)s+=((x+y)%3?'P':'k');else s+=on?'pqm'[(x*2+y)%3]:'G'}r.push(s)}return r}
-const itm=(name,size)=>ITEMEMO[name]?`<span class="itm" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.78)}px;line-height:${size}px;text-align:center">${ITEMEMO[name]}</span>`:`<img class="itm" src="assets/item-${name}.webp" width="${size}" height="${size}" alt="">`;
-const chr=(name,h)=>`<img src="assets/${name}.webp" style="height:${h}px;width:auto;image-rendering:pixelated" alt="">`;
+const itm=(name,size)=>ITEMEMO[name]?`<span class="itm" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.78)}px;line-height:${size}px;text-align:center">${ITEMEMO[name]}</span>`:`<img class="itm" src="assets/item-${name}.webp?v=3" width="${size}" height="${size}" alt="">`;
+const chr=(name,h)=>`<img src="assets/${name}.webp?v=3" style="height:${h}px;width:auto;image-rendering:pixelated" alt="">`;
 function spr(name,size,rows){rows=rows||SPR[name];const h=rows.length,w=Math.max(...rows.map(r=>r.length));let r='';rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(PAL[c])r+=`<rect x="${x}" y="${y}" width="1.05" height="1.05" fill="${PAL[c]}"/>`}));return`<svg class="spr" viewBox="0 0 ${w} ${h}" width="${size}" height="${Math.round(size*h/w)}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
 
 /* ================= Level ================= */
@@ -605,8 +606,8 @@ function unlocked(id){if(S.unlockAll)return true;if(id===1)return true;if(id>=2&
  if(id===11)return!!S.portal;if(id>=12&&id<=15)return!!S.levels[id-1]?.done;if(id===16)return hasAll(2)||!!S.levels[15]?.done;return false}
 const isDone=id=>id===8?!!S.portal:id===16?!!S.book:!!S.levels[id]?.done;
 const s2open=()=>S.unlockAll||!!S.portal;
-const SEA={1:{levels:LEVELS,fin:PORTAL,finId:8,W:1024,H:1536,img:'assets/map.webp',P:[[483,1440],[478,1178],[511,1000],[472,805],[515,623],[527,458],[497,298],[510,90]]},
- 2:{levels:LEVELS2,fin:BOOK,finId:16,W:1024,H:1536,img:'assets/map2.webp',P:[[484,1411],[504,1088],[505,814],[492,563],[492,345],[505,195]]}};
+const SEA={1:{levels:LEVELS,fin:PORTAL,finId:8,W:1024,H:1536,img:'assets/map.webp?v=3',P:[[483,1440],[478,1178],[511,1000],[472,805],[515,623],[527,458],[497,298],[510,90]]},
+ 2:{levels:LEVELS2,fin:BOOK,finId:16,W:1024,H:1536,img:'assets/map2.webp?v=3',P:[[484,1411],[504,1088],[505,814],[492,563],[492,345],[505,195]]}};
 const nodeIds=n=>[...SEA[n].levels.map(L=>L.id),SEA[n].finId];
 function current(n){n=n||1;for(const id of nodeIds(n))if(unlocked(id)&&!isDone(id))return id;return SEA[n].finId}
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -634,7 +635,7 @@ function renderMap(){
   ${un?'':`<text x="${x}" y="${y+16}" text-anchor="middle" font-size="46">🔒</text>`}
   ${dn&&!big?`<text x="${x}" y="${y+15}" text-anchor="middle" font-size="40" fill="#ffd54f" stroke="#000" stroke-width="6" paint-order="stroke">${'★'.repeat(st)+'☆'.repeat(3-st)}</text>`:''}${label}</g>`});
  const ci=nodeIds(n).indexOf(cur),[cx,cy]=M.P[ci];
- g+=`<g class="bob"><image href="assets/lio-walk.webp" x="${cx-40}" y="${cy-205}" width="110" height="165"/><image href="assets/bit-walk.webp" x="${cx+60}" y="${cy-125}" width="85" height="90"/></g>`;
+ g+=`<g class="bob"><image href="assets/lio-walk.webp?v=3" x="${cx-40}" y="${cy-205}" width="110" height="165"/><image href="assets/bit-walk.webp?v=3" x="${cx+60}" y="${cy-125}" width="85" height="90"/></g>`;
  svg.innerHTML=g;
  svg.querySelectorAll('.mnode').forEach(nd=>{const go=()=>{const id=+nd.dataset.id;if(!unlocked(id)){sfx.no();shake(nd);say('Dieses Level ist noch gesperrt. Schaffe zuerst das Level davor.');return}sfx.tap();id===8?openPortal(1):id===16?openPortal(2):openIntro(id)};nd.onclick=go;nd.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go()}});
  const stars=Object.values(S.levels).reduce((a,l)=>a+(l.stars||0),0);
@@ -701,7 +702,7 @@ function nextTask(){if(!$('#game').classList.contains('on'))return;clearTimeout(
  G.cur=G.queue.shift();G.tries=0;G.hint=0;G.locked=false;$('#nextBtn').style.display='none';renderXP();
  fb(G.cur.warm&&!G.training?'🧰 Wiederholung aus deiner Fehler-Truhe':G.cur.warmup?'🔥 Aufwärmen mit dem letzten Level':'',G.cur.warm||G.cur.warmup?'info':'');
  rerenderTask(true)}
-function rerenderTask(first){G.api=RENDER[G.cur.t](G.cur,$('#task'))||{};$('#hintBtn').disabled=!(G.api.hints&&G.hint<G.api.hints.length);if(first&&S.settings.auto&&G.api.read){const api=G.api;G.readT=setTimeout(()=>{if(G.api===api&&!G.locked)api.read()},400)}}
+function rerenderTask(first){G.api=RENDER[G.cur.t](G.cur,$('#task'))||{};$('#hintBtn').disabled=!(G.api.hints&&G.hint<G.api.hints.length);if(first&&S.settings.auto&&G.api.read){const api=G.api;G.readT=setTimeout(()=>{if(G.api===api&&!G.locked)(api.autoRead||api.read)()},400)}}
 function doHint(){if(!G.api.hints||G.hint>=G.api.hints.length||G.locked)return;clearTimeout(G.readT);const hf=G.api.hints[G.hint++];let msg='';CAP=[];try{msg=hf()}finally{var cc=CAP;CAP=null}if(G.hint>=2)G.cur.helped=true;fb(chr('bit-think',46).replace('<img','<img class="mini"')+' '+msg,'hint');say(msg);cc.forEach(f=>f(true));$('#hintBtn').disabled=G.hint>=G.api.hints.length}
 $('#hintBtn').onclick=doHint;
 $('#readBtn').onclick=()=>G.api.read&&G.api.read();
@@ -873,12 +874,18 @@ RENDER.truth=(t,A)=>{const T=TRUTH[t.x],qq='Lies den Satz. Stimmt das?';
 
 RENDER.wtext=(t,A)=>RENDER.text(t,A);
 RENDER.text=(t,A)=>{const X=(t.t==='wtext'?TEXTS2:TEXTS)[t.x],Q=X.q[t.q],opts=shuffle(Q.o.map((o,i)=>({o,ok:i===0}))),L='ABC';
- A.innerHTML=`<h3 class="px">📖 ${esc(plain(X.t))}</h3><div class="card" style="text-align:left;font-size:1.05em">${X.s.map((s,i)=>`<div class="sent" data-i="${i}">${spk(plain(s))}<span>${sylHTML(s)}</span></div>`).join('')}</div>
+ A.innerHTML=`<div class="row" style="justify-content:space-between"><h3 class="px">📖 ${esc(plain(X.t))}</h3><button class="btn small" id="readText">🔊 Ganzen Text vorlesen</button></div><div class="card" style="text-align:left;font-size:1.05em">${X.s.map((s,i)=>`<div class="sent" data-i="${i}">${spk(plain(s))}<span>${sylHTML(s)}</span></div>`).join('')}</div>
  <div class="q">${spk(plain(Q.q))}<span>${Q.w?`<span class="chip">${esc(Q.w)}</span>`:''}Frage ${t.q+1}: ${sylHTML(Q.q)}</span></div>
  <div class="opts one">${opts.map((o,i)=>`<button class="opt" style="text-align:left" data-ok="${o.ok?1:0}"><b>${L[i]}</b> ${sylHTML(o.o)}</button>`).join('')}</div>`;
  A.querySelectorAll('.opt').forEach(b=>b.onclick=()=>b.dataset.ok==='1'?(b.classList.add('right'),good()):bad(b));
  const hl=()=>{const s=A.querySelector(`.sent[data-i="${Q.s}"]`);s.classList.add('hl');s.scrollIntoView({block:'center',behavior:'smooth'})};
- return{read:()=>say([plain(Q.q),...opts.flatMap((o,i)=>[L[i],plain(o.o)])]),hints:[()=>{say([plain(Q.q),...opts.flatMap((o,i)=>[L[i],plain(o.o)])]);return'Hör dir die Frage und die Antworten noch einmal an.'},()=>{hl();return'Die Antwort steht im gelben Satz. Lies ihn nochmal!'},()=>{elim(A,b=>b.dataset.ok!=='1');return'Eine falsche Antwort ist weg.'}],reveal:()=>{hl();mark(A,b=>b.dataset.ok==='1')}}};
+ /* Text Satz für Satz vorlesen; der gerade gelesene Satz wird blau markiert */
+ const sents=[...A.querySelectorAll('.sent')],mark1=i=>sents.forEach((s,k)=>s.classList.toggle('rd',k===i));
+ const readText=queue=>_speak(X.s.map((s,i)=>({t:nk(plain(s)),on:()=>mark1(i),end:i===X.s.length-1?()=>mark1(-1):null})),queue);
+ const readQA=queue=>say([plain(Q.q),...opts.flatMap((o,i)=>[L[i],plain(o.o)])],null,queue);
+ A.querySelector('#readText').onclick=()=>readText(false);
+ const key=t.t+':'+t.x,first=!(G.seenTexts||(G.seenTexts=new Set())).has(key);G.seenTexts.add(key);
+ return{read:()=>{readText(false);readQA(true)},autoRead:()=>{if(first){readText(false);readQA(true)}else readQA(false)},hints:[()=>{say([plain(Q.q),...opts.flatMap((o,i)=>[L[i],plain(o.o)])]);return'Hör dir die Frage und die Antworten noch einmal an.'},()=>{hl();return'Die Antwort steht im gelben Satz. Lies ihn nochmal!'},()=>{elim(A,b=>b.dataset.ok!=='1');return'Eine falsche Antwort ist weg.'}],reveal:()=>{hl();mark(A,b=>b.dataset.ok==='1')}}};
 
 /* ================= Minispiele ================= */
 const MINIS=[
@@ -974,14 +981,14 @@ window.BD_CLIPS=allClips;
 const PSL=[[50,10.7],[25.7,24.5],[74.4,24.5],[20.5,44.6],[79.4,44.6],[24.9,64.8],[74.9,64.8]];
 let PN=1;
 const BSL=[[16.7,33.9],[28.8,17.9],[50,11.4],[71.3,17.9],[83.4,33.9]];
-const slotItem=it=>ITEMEMO[it]?`<span style="font-size:7cqw;line-height:1">${ITEMEMO[it]}</span>`:`<img src="assets/item-${it}.webp" alt="">`;
+const slotItem=it=>ITEMEMO[it]?`<span style="font-size:7cqw;line-height:1">${ITEMEMO[it]}</span>`:`<img src="assets/item-${it}.webp?v=3" alt="">`;
 const PTXT={1:{title:'Das Zeit-Portal',done:'Das Portal leuchtet! Du hast es repariert.',all:'Du hast alle 7 Zeit-Teile! Setze sie in das Portal ein.',miss:'Dir fehlen noch Teile:',btn:'✨ Teile einsetzen'},
  2:{title:'Das Zeit-Buch',done:'Das Zeit-Buch leuchtet! Alle Seiten sind gerettet.',all:'Du hast alle 5 Schätze! Lege sie in das Zeit-Buch.',miss:'Dir fehlen noch Schätze:',btn:'✨ Schätze einlegen'}};
 function openPortal(n){PN=n=n||1;show('portal');const L=n===1?LEVELS:LEVELS2,T=PTXT[n],fin=n===1?S.portal:S.book,all=hasAll(n),missing=L.filter(x=>!S.items.includes(x.item));
  $('#pTitle').textContent=T.title;$('#pInsert').textContent=T.btn;const pb=$('#pBox');
- if(n===1){pb.className='pbox'+(fin?' on':'');pb.innerHTML='<img src="assets/portal.webp" alt="Das Zeit-Portal mit sieben Fassungen">';
-  L.forEach((x,i)=>{const d=document.createElement('div');d.className='ps pslot';d.dataset.it=x.item;d.style.left=PSL[i][0]+'%';d.style.top=PSL[i][1]+'%';if(fin)d.innerHTML=`<img src="assets/item-${x.item}.webp" alt="">`;pb.appendChild(d)})}
- else{pb.className='pbox'+(fin?' on':'');pb.innerHTML='<img src="assets/book.webp" alt="Das Zeit-Buch mit fünf Fassungen">';
+ if(n===1){pb.className='pbox'+(fin?' on':'');pb.innerHTML='<img src="assets/portal.webp?v=3" alt="Das Zeit-Portal mit sieben Fassungen">';
+  L.forEach((x,i)=>{const d=document.createElement('div');d.className='ps pslot';d.dataset.it=x.item;d.style.left=PSL[i][0]+'%';d.style.top=PSL[i][1]+'%';if(fin)d.innerHTML=`<img src="assets/item-${x.item}.webp?v=3" alt="">`;pb.appendChild(d)})}
+ else{pb.className='pbox'+(fin?' on':'');pb.innerHTML='<img src="assets/book.webp?v=3" alt="Das Zeit-Buch mit fünf Fassungen">';
   L.forEach((x,i)=>{const d=document.createElement('div');d.className='ps pslot';d.dataset.it=x.item;d.style.left=BSL[i][0]+'%';d.style.top=BSL[i][1]+'%';if(fin)d.innerHTML=slotItem(x.item);pb.appendChild(d)})}
  $('#pText').textContent=fin?T.done:all?T.all:T.miss+' '+missing.map(x=>x.itemName+' ('+x.era+')').join(', ')+'.';
  $('#pInsert').style.display=fin?'none':'';$('#pInsert').disabled=!all;$('#pCert').style.display=fin?'':'none';
@@ -991,8 +998,8 @@ $('#pInsert').onclick=()=>{const n=PN;if(!hasAll(n))return;$('#pInsert').disable
  setTimeout(()=>{if(n===1){S.portal=true;S.season=2}else S.book=true;save();sfx.item();confetti();openPortal(n)},sl.length*450+400)};
 $('#pCert').onclick=()=>openCert(PN);
 let CN=1;
-const CERT={1:{bg:'assets/certificate.webp',ttl:'URKUNDE',sub:'Zeit-Detektiv-Diplom',l1:'alle 7 Zeit-Teile gefunden und',l2:'das Zeit-Portal repariert hat!',skill:'Du kannst Silben schwingen, Silben-Anfänge hören, Silbenkönige finden, Wörter bauen und Texte verstehen.',max:21,ids:LEVELS.map(L=>L.id),size:.11,end:'Du bist jetzt ein echter Zeit-Detektiv!'},
- 2:{bg:'assets/certificate2.webp',ttl:'MEISTER-URKUNDE',sub:'Zeit-Meister-Diplom',l1:'alle 5 Schätze gefunden und',l2:'das Zeit-Buch gerettet hat!',skill:'Du hörst lange und kurze Könige, liest ie, ei, au, eu und sch, setzt Wörter zusammen, setzt Punkte und beantwortest W-Fragen.',max:15,ids:LEVELS2.map(L=>L.id),size:.072,end:'Du bist jetzt ein echter Zeit-Meister!'}};
+const CERT={1:{bg:'assets/certificate.webp?v=3',ttl:'URKUNDE',sub:'Zeit-Detektiv-Diplom',l1:'alle 7 Zeit-Teile gefunden und',l2:'das Zeit-Portal repariert hat!',skill:'Du kannst Silben schwingen, Silben-Anfänge hören, Silbenkönige finden, Wörter bauen und Texte verstehen.',max:21,ids:LEVELS.map(L=>L.id),size:.11,end:'Du bist jetzt ein echter Zeit-Detektiv!'},
+ 2:{bg:'assets/certificate2.webp?v=3',ttl:'MEISTER-URKUNDE',sub:'Zeit-Meister-Diplom',l1:'alle 5 Schätze gefunden und',l2:'das Zeit-Buch gerettet hat!',skill:'Du hörst lange und kurze Könige, liest ie, ei, au, eu und sch, setzt Wörter zusammen, setzt Punkte und beantwortest W-Fragen.',max:15,ids:LEVELS2.map(L=>L.id),size:.072,end:'Du bist jetzt ein echter Zeit-Meister!'}};
 const certStars=n=>CERT[n].ids.reduce((a,id)=>a+(S.levels[id]?.stars||0),0);
 function openCert(n){CN=n=n||1;const C=CERT[n];show('certScreen');const stars=certStars(n),d=new Date();
  $('#cert').innerHTML=`<div class="certbox"><img class="certbg" src="${C.bg}" alt=""><div class="certin"><div class="ttl" style="font-size:${n===1?11:7}cqw">${C.ttl}</div><div class="sub">${C.sub}</div>
