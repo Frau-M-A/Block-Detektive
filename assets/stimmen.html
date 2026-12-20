@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Stimmen-Generator – Block-Detektive</title>
+<link rel="icon" href="assets/favicon.png">
+<style>
+/* Werkzeug für Lehrkräfte: erzeugt mit ElevenLabs alle Sprechtexte der App als audio/stimmen.json */
+:root{--ink:#1d1d1d;--line:#000;--paper:#fdf6e3;--green:#5aa636;--gold:#f2b705;--red:#c62828}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 Verdana,system-ui,sans-serif;color:var(--ink);background:#8fd3ff}
+header{background:#5d4037;color:#fff;border-bottom:4px solid #000;padding:12px 16px}
+header h1{margin:0;font-size:22px}
+main{max-width:900px;margin:0 auto;padding:14px}
+.box{background:var(--paper);border:4px solid #000;padding:14px;margin-bottom:14px}
+.box h2{margin:0 0 8px;font-size:19px}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input[type=text],input[type=password],select,input[type=search]{font:inherit;font-size:16px;width:100%;padding:8px;border:3px solid #000;background:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 180px}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:6px 14px;border:3px solid #000;background:#9e9e9e;color:#fff;text-shadow:1px 1px 0 #333;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.g{background:var(--green)}button.y{background:var(--gold)}button.r{background:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #ffeb3b;outline-offset:1px}
+.small{font-size:14px;color:#444}
+.note{background:#fff9c4;border:3px solid #f9a825;padding:8px 10px;margin:8px 0;font-size:15px}
+.err{background:#ffcdd2;border:3px solid var(--red);padding:8px 10px;margin:8px 0}
+.ok{background:#c8e6c9;border:3px solid #2e7d32;padding:8px 10px;margin:8px 0}
+.bar{height:18px;border:3px solid #000;background:#3b3b3b;margin:8px 0}
+.bar>div{height:100%;width:0;background:#7ed957;transition:width .3s}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px;background:#fff}
+td,th{border:2px solid #000;padding:5px 6px;vertical-align:middle;text-align:left}
+th{background:#eee}
+td.st{white-space:nowrap;width:1%}
+td.act{white-space:nowrap;width:1%}
+td.act button{min-height:38px;padding:2px 8px;font-size:14px}
+td input{font:inherit;font-size:14px;width:100%;padding:4px;border:2px solid #999}
+.scroll{overflow-x:auto;max-height:70vh;overflow-y:auto;border:3px solid #000}
+.cat{font-size:12px;color:#555}
+@media(max-width:600px){td.cat-col{display:none}}
+.voices{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.vcard{background:#fff;border:3px solid #000;padding:10px 12px}
+.vcard h3{margin:0 0 4px;font-size:18px}
+.vcard input[type=range]{width:100%}
+.vcard.dim .dimmable{opacity:.4;pointer-events:none}
+.role{font-size:18px}
+</style>
+</head>
+<body>
+<header><h1>🎙️ Stimmen-Generator für die Block-Detektive</h1><div class="small" style="color:#fff">Nur für Lehrkräfte – erzeugt alle Sprechtexte der App mit ElevenLabs.</div></header>
+<main>
+
+<div class="box">
+  <h2>So funktioniert es</h2>
+  <ol style="margin:0;padding-left:1.3em">
+    <li>ElevenLabs-API-Schlüssel eintragen und zwei Stimmen wählen: eine <b>🎭 Erzählstimme</b> für Geschichte und Anleitungen, eine <b>📖 Lesestimme</b> für Silben, Wörter und Texte.</li>
+    <li>Beide Testsätze anhören. Wenn sie gefallen, auf <b>„Fehlende erzeugen“</b> tippen.</li>
+    <li>Einzelne Silben anhören. Klingt eine falsch, den <b>Sprechtext</b> ändern (z. B. „ze“ → „tse“) und neu erzeugen.</li>
+    <li><b>stimmen.json herunterladen</b> und bei GitHub in den Ordner <code>audio</code> hochladen. Fertig: Die App spricht dann mit dieser Stimme.</li>
+  </ol>
+  <p class="small">Dein Fortschritt wird in diesem Browser gespeichert. Wenn die Seite neu lädt, geht nichts verloren.</p>
+</div>
+
+<div class="box">
+  <h2>1 · ElevenLabs verbinden</h2>
+  <label for="key">API-Schlüssel</label>
+  <input id="key" type="password" autocomplete="off" placeholder="sk_…">
+  <div class="row" style="margin-top:6px"><label style="font-weight:400;margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="remember"> Schlüssel in diesem Browser merken</label></div>
+  <p class="small">Den Schlüssel findest du bei ElevenLabs unter <b>Developers → API Keys</b> (elevenlabs.io/app/settings/api-keys). Er braucht die Rechte <b>„Text to Speech“</b> und <b>„Voices“ (lesen)</b>. Der Schlüssel geht nur direkt an ElevenLabs, nirgendwo sonst hin.</p>
+  <div class="row">
+    <button id="loadVoices" class="y">🔎 Meine Stimmen laden</button>
+  </div>
+  <div class="row">
+    <div><label for="model">Modell</label>
+      <select id="model">
+        <option value="eleven_v4">Eleven v4 (empfohlen: natürlichste Betonung)</option>
+        <option value="eleven_multilingual_v2">Multilingual v2</option>
+        <option value="eleven_v3">Eleven v3 (sehr ausdrucksstark)</option>
+        <option value="eleven_turbo_v2_5">Turbo v2.5 (schneller, günstiger)</option>
+        <option value="eleven_flash_v2_5">Flash v2.5 (am schnellsten)</option>
+      </select></div>
+    <div><label for="fmt">Tonqualität</label>
+      <select id="fmt"><option value="mp3_44100_64">Gut (kleine Datei) – empfohlen</option><option value="mp3_44100_128">Sehr gut (doppelt so groß)</option><option value="mp3_22050_32">Klein (für langsames WLAN)</option></select></div>
+  </div>
+  <div class="voices">
+   <div class="vcard" data-role="erz">
+    <h3>🎭 Erzählstimme</h3>
+    <p class="small">Geschichte, Anleitungen, Tipps und Lob. Darf lebendig und freundlich klingen. Lola (ID JudZUClAOU1jP3wA2eDG) braucht einen bezahlten ElevenLabs-Tarif. Im kostenlosen Tarif eine Stimme mit ✅ wählen.</p>
+    <label for="voice_erz">Stimme</label><select id="voice_erz"><option value="">– zuerst Stimmen laden –</option></select>
+    <label for="vid_erz">oder Voice-ID</label><input id="vid_erz" type="text" placeholder="Voice-ID (leer lassen, wenn oben gewählt)">
+    <label for="speed_erz">Tempo: <span id="speed_erzV"></span></label><input id="speed_erz" type="range" min="0.7" max="1.2" step="0.05" value="1">
+    <label for="stab_erz">Stabilität: <span id="stab_erzV"></span></label><input id="stab_erz" type="range" min="0" max="1" step="0.05" value="0.45">
+    <label for="test_erz">Testsatz</label><input id="test_erz" type="text" value="Oh nein! Das Zeit-Portal ist kaputt. Hilf Lio, Mila und dem Roboterhund Bit!">
+    <button class="g test" data-role="erz" style="margin-top:8px;width:100%">▶ Erzählstimme anhören</button>
+   </div>
+   <div class="vcard" data-role="lese">
+    <h3>📖 Lesestimme</h3>
+    <p class="small">Silben, Wörter, Sätze und Texte zum Mitlesen. Sollte langsam, ruhig und sehr deutlich sein.</p>
+    <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" id="same" checked> Dieselbe Stimme wie die Erzählstimme</label>
+    <label class="dimmable" for="voice_lese">Stimme</label><select class="dimmable" id="voice_lese"><option value="">– zuerst Stimmen laden –</option></select>
+    <label class="dimmable" for="vid_lese">oder Voice-ID</label><input class="dimmable" id="vid_lese" type="text" placeholder="Voice-ID">
+    <label for="speed_lese">Tempo: <span id="speed_leseV"></span></label><input id="speed_lese" type="range" min="0.7" max="1.2" step="0.05" value="0.85">
+    <label for="stab_lese">Stabilität: <span id="stab_leseV"></span></label><input id="stab_lese" type="range" min="0" max="1" step="0.05" value="0.75">
+    <label for="test_lese">Testsatz</label><input id="test_lese" type="text" value="Ba – na – ne. Ba-na-ne. Der Hund spielt mit dem Ball.">
+    <button class="g test" data-role="lese" style="margin-top:8px;width:100%">▶ Lesestimme anhören</button>
+   </div>
+  </div>
+  <p class="small"><b>Tipp für natürliche Betonung:</b> Vergleiche die Modelle mit dem Testsatz. Neuere Modelle (v4, v3) betonen einzelne Wörter oft natürlicher. Einzelne Wörter und Silben bekommen automatisch einen Punkt am Ende, damit die Stimme sie wie ein ganzes Wort abschließt. Klingt ein Wort trotzdem seltsam, im Sprechtext eine Betonungshilfe geben, z. B. „Ba-NA-ne“ oder „Banane!“.</p>
+  <p class="small">Tempo unter 1 = langsamer. Höhere Stabilität = gleichmäßiger und deutlicher, weniger Betonung. Tipp: Für die Lesestimme eine ruhige Stimme mit klarer Aussprache wählen, für die Erzählstimme gern eine lebendigere.</p>
+  <div id="msg1"></div>
+</div>
+
+<div class="box">
+  <h2>2 · Alle Sprechtexte erzeugen</h2>
+  <div class="stats"><span id="sCount">–</span><span id="sDone">–</span><span id="sChars">–</span></div>
+  <div class="bar"><div id="bar"></div></div>
+  <div class="row">
+    <button id="genMissing" class="g">⚡ Fehlende erzeugen</button>
+    <button id="stop" class="r" disabled>■ Stopp</button>
+    <button id="genAll">↻ Alle neu erzeugen</button>
+  </div>
+  <div id="msg2"></div>
+  <p class="small">Tipp: Ist in Schritt 3 ein Bereich gewählt (z. B. „📖 Alles der Lesestimme“), erzeugt „Fehlende erzeugen“ nur diesen Bereich. So kannst du bei knappem Kontingent das Wichtigste zuerst machen. Die Zeichenzahl zählt gegen dein ElevenLabs-Kontingent. Prüfe vorher in deinem Konto, wie viele Zeichen du noch frei hast.</p>
+</div>
+
+<div class="box">
+  <h2>3 · Anhören und verbessern</h2>
+  <div class="row">
+    <select id="filter"><option value="all">Alle</option><option value="missing">Nur fehlende</option><option value="done">Nur fertige</option><option value="edited">Nur geänderte Sprechtexte</option></select>
+    <select id="catF"><option value="">Alle Bereiche</option></select>
+    <input id="search" type="search" placeholder="Suchen …">
+  </div>
+  <p class="small">„Text in der App“ ist das, was die App abspielen will. Den <b>Sprechtext</b> kannst du ändern, damit die Aussprache stimmt (z. B. „ze“ → „tse“, „kä“ → „kää“). Danach ↻ tippen.</p>
+  <div class="scroll"><table><thead><tr><th class="cat-col">Bereich</th><th>Stimme</th><th>Text in der App</th><th>Sprechtext</th><th>Status</th><th>Aktion</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+
+<div class="box">
+  <h2>4 · Speichern und hochladen</h2>
+  <div class="row">
+    <button id="dl" class="g">⬇️ stimmen.json herunterladen</button>
+    <label class="btn" style="margin:0;font-weight:700" for="imp">📂 Vorhandene stimmen.json laden</label>
+    <input id="imp" type="file" accept=".json,application/json" hidden>
+  </div>
+  <div id="msg4"></div>
+  <ol>
+    <li>Die Datei heißt <b>stimmen.json</b> (iPhone: in der Dateien-App unter „Downloads“).</li>
+    <li>Öffne <a id="ghLink" href="#" target="_blank" rel="noopener">GitHub: Datei in den Ordner audio hochladen</a>.</li>
+    <li>„choose your files“ → <b>stimmen.json</b> wählen → <b>Commit changes</b>.</li>
+    <li>Nach 1–2 Minuten spricht die App mit den neuen Stimmen. In der App unter ⚙️ kann man zwischen „Aufnahmen“ und „Gerätestimme“ wechseln.</li>
+  </ol>
+  <button id="reset" class="r" style="margin-top:6px">🗑️ Alle Aufnahmen in diesem Browser löschen</button>
+</div>
+
+<iframe id="app" src="index.html" title="App" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0" tabindex="-1" aria-hidden="true"></iframe>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const API='https://api.elevenlabs.io/v1';
+/* Welche Bereiche liest die Lesestimme? Alles andere spricht die Erzählstimme. */
+const READ=['Silben','Wörter','Sätze','Texte','Fragen','Antworten'];
+const roleOf=c=>READ.includes(c.c)?'lese':'erz';
+const RN={erz:'🎭 Erzählstimme',lese:'📖 Lesestimme'};
+let LIST=[],W={clips:{},speak:{},by:{},meta:{}},running=false,stopFlag=false,confirmAll=false;
+
+/* ---------- Speicher im Browser (IndexedDB) ---------- */
+const DB={db:null,open(){return this.db?Promise.resolve(this.db):new Promise((ok,no)=>{const r=indexedDB.open('bd-stimmen',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(this.db=r.result);r.onerror=()=>no(r.error)})},
+ async get(k){try{const d=await this.open();return await new Promise(ok=>{const t=d.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>ok(t.result);t.onerror=()=>ok(null)})}catch(e){return null}},
+ async set(k,v){try{const d=await this.open();await new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=ok})}catch(e){}}};
+let saveT=null;const persist=()=>{clearTimeout(saveT);saveT=setTimeout(()=>DB.set('work',W),400)};
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- Einstellungen ---------- */
+const key=()=>$('#key').value.trim();
+const same=()=>$('#same').checked;
+const R=r=>same()&&r==='lese'?'erz':r;  /* Stimme/ID kommt bei "dieselbe Stimme" von der Erzählstimme */
+const voiceOf=r=>$('#vid_'+R(r)).value.trim()||$('#voice_'+R(r)).value;
+function cfg(r){return{voice:voiceOf(r),model:$('#model').value,fmt:$('#fmt').value,speed:+$('#speed_'+r).value,stab:+$('#stab_'+r).value}}
+const sig=r=>{const c=cfg(r);return[c.voice,c.model,c.speed,c.stab].join('|')};
+const IDS=['model','fmt','same','voice_erz','vid_erz','speed_erz','stab_erz','test_erz','voice_lese','vid_lese','speed_lese','stab_lese','test_lese'];
+function saveSettings(){const s={};IDS.forEach(i=>{const el=$('#'+i);s[i]=el.type==='checkbox'?el.checked:el.value;if(el.tagName==='SELECT')s[i+'_label']=el.selectedOptions[0]?.textContent||''});LS.set('bd-tts2',JSON.stringify(s));if($('#remember').checked)LS.set('bd-tts-key',key());else LS.set('bd-tts-key',null)}
+function loadSettings(){try{const s=JSON.parse(LS.get('bd-tts2')||'{}');IDS.forEach(i=>{const el=$('#'+i);if(s[i]==null)return;if(el.type==='checkbox')el.checked=!!s[i];else if(el.tagName==='SELECT'&&i.startsWith('voice_')){if(s[i])el.innerHTML=`<option value="${esc(s[i])}">${esc(s[i+'_label']||s[i])}</option>`}else el.value=s[i]})}catch(e){}
+ const k=LS.get('bd-tts-key');if(k){$('#key').value=k;$('#remember').checked=true}ui()}
+function ui(){['erz','lese'].forEach(r=>{$('#speed_'+r+'V').textContent=(+$('#speed_'+r).value).toFixed(2);$('#stab_'+r+'V').textContent=(+$('#stab_'+r).value).toFixed(2)});document.querySelector('.vcard[data-role=lese]').classList.toggle('dim',same())}
+IDS.concat(['remember','key']).forEach(i=>$('#'+i).addEventListener('change',()=>{ui();saveSettings();if(LIST.length)render()}));
+['speed_erz','stab_erz','speed_lese','stab_lese'].forEach(i=>$('#'+i).addEventListener('input',ui));
+function msg(id,text,cls){$(id).innerHTML=text?`<div class="${cls||'note'}">${text}</div>`:''}
+const netErr=e=>e.message==='Failed to fetch'?'Keine Verbindung zu ElevenLabs. Prüfe das Internet oder einen Werbeblocker.':esc(e.message);
+
+/* ---------- ElevenLabs ---------- */
+function apiError(status,body){let m='';try{const j=JSON.parse(body);m=j.detail?.message||j.detail?.status||(typeof j.detail==='string'?j.detail:JSON.stringify(j.detail||j))}catch(e){m=body.slice(0,200)}
+ if(/library voices/i.test(m))return'Diese Stimme stammt aus der ElevenLabs-„Voice Library“. Im kostenlosen ElevenLabs-Tarif dürfen solche Stimmen nicht über die Schnittstelle genutzt werden. Lösung: Tippe auf „Meine Stimmen laden“ und wähle eine Stimme mit ✅ (Standard-Stimme, kostenlos nutzbar) – oder wechsle zu einem bezahlten ElevenLabs-Tarif. ('+m+')';
+ if(status===401)return'Der API-Schlüssel stimmt nicht oder hat nicht die nötigen Rechte. ('+m+')';
+ if(status===402||/quota|credits/i.test(m))return'Dein ElevenLabs-Kontingent ist aufgebraucht. ('+m+')';
+ if(status===429)return'ElevenLabs ist gerade ausgelastet oder es laufen zu viele Anfragen gleichzeitig. ('+m+')';
+ return'Fehler '+status+': '+m}
+async function loadVoices(){if(!key())return msg('#msg1','Bitte zuerst den API-Schlüssel eintragen.','err');msg('#msg1','Lade Stimmen …');
+ try{const r=await fetch(API+'/voices',{headers:{'xi-api-key':key()}});const t=await r.text();if(!r.ok)throw new Error(apiError(r.status,t));const j=JSON.parse(t);
+  const vs=(j.voices||[]).map(v=>{const L=v.labels||{};const info=[L.language,L.accent,L.gender,L.age,L.description||L.descriptive].filter(Boolean).join(', ');return{id:v.voice_id,name:v.name,info,free:v.category==='premade',de:[L.language,L.accent,L.locale].some(x=>/german|deutsch|^de(-|_|$)/i.test(String(x||'').trim()))}}).sort((a,b)=>b.free-a.free||b.de-a.de||a.name.localeCompare(b.name));
+  ['erz','lese'].forEach(r=>{const sel=$('#voice_'+r),cur=sel.value;sel.innerHTML=vs.map(v=>`<option value="${esc(v.id)}">${v.free?'✅ ':''}${v.de?'🇩🇪 ':''}${esc(v.name)}${v.info?' – '+esc(v.info):''}</option>`).join('');if(vs.some(v=>v.id===cur))sel.value=cur});
+  saveSettings();render();msg('#msg1',`${vs.length} Stimmen geladen. ✅ = Standard-Stimme, auch im kostenlosen ElevenLabs-Tarif nutzbar. Alle anderen (z. B. aus der Voice Library) brauchen einen bezahlten Tarif. Das Feld „oder Voice-ID“ bitte leeren, wenn du eine Stimme aus der Liste wählst.`,'ok')}
+ catch(e){msg('#msg1',netErr(e),'err')}}
+function b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+async function tts(text,role){const c=cfg(role);if(!key())throw new Error('Bitte zuerst den API-Schlüssel eintragen.');if(!c.voice)throw new Error(`Bitte zuerst die ${RN[role]} wählen.`);
+ const body={text,model_id:c.model,voice_settings:{stability:c.stab,similarity_boost:.75,style:0,use_speaker_boost:true,speed:c.speed}};
+ /* Sprache fest auf Deutsch stellen (verhindert englischen Akzent). Kennt ein Modell das nicht, wird ohne wiederholt. */
+ if(LANGOK[c.model]!==false)body.language_code='de';
+ for(let attempt=0;;attempt++){const r=await fetch(`${API}/text-to-speech/${encodeURIComponent(c.voice)}?output_format=${c.fmt}`,{method:'POST',headers:{'xi-api-key':key(),'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify(body)});
+  if(r.ok){if(body.language_code)LANGOK[c.model]=true;return b64(await r.arrayBuffer())}const t=await r.text();
+  if(body.language_code&&r.status>=400&&r.status<500&&/language/i.test(t)){LANGOK[c.model]=false;delete body.language_code;continue}
+  if((r.status===429||r.status>=500)&&attempt<4&&!/quota/i.test(t)){await new Promise(ok=>setTimeout(ok,1500*(attempt+1)));continue}
+  const e=new Error(apiError(r.status,t));e.fatal=[401,402,403,404,422].includes(r.status)||/quota/i.test(t);throw e}}
+const LANGOK={};
+const player=new Audio();
+function play(b){try{player.pause();player.src='data:audio/mpeg;base64,'+b;player.play().catch(()=>{})}catch(e){}}
+
+/* ---------- Liste ---------- */
+const spoken=t=>(W.speak[t]||t);
+/* Status: fertig, fehlt, oder mit anderer Stimme/Einstellung erzeugt (dann wird es bei "Fehlende erzeugen" erneuert) */
+const state=c=>!W.clips[c.t]?'missing':(W.by[c.t]&&W.by[c.t]!==sig(roleOf(c))?'old':'done');
+function stats(){const n={done:0,missing:0,old:0},ch={erz:0,lese:0};LIST.forEach(c=>{const s=state(c);n[s]++;if(s!=='done')ch[roleOf(c)]+=spoken(c.t).length});
+ $('#sCount').textContent=`${LIST.length} Sprechtexte`;$('#sDone').textContent=`✅ ${n.done} fertig${n.old?` · 🔄 ${n.old} mit alter Stimme`:''}`;
+ $('#sChars').textContent=`📝 noch ${(ch.erz+ch.lese).toLocaleString('de-DE')} Zeichen (🎭 ${ch.erz.toLocaleString('de-DE')} · 📖 ${ch.lese.toLocaleString('de-DE')})`;
+ $('#bar').style.width=(LIST.length?n.done/LIST.length*100:0)+'%'}
+function rowHTML(c,i){const st=state(c),r=roleOf(c);return`<tr data-i="${i}"><td class="cat cat-col">${esc(c.c)}</td><td class="role" title="${RN[r]}">${r==='erz'?'🎭':'📖'}</td><td>${esc(c.t)}</td><td><input value="${esc(W.speak[c.t]||'')}" placeholder="${esc(c.t)}" data-sp="${i}" aria-label="Sprechtext für ${esc(c.t)}"></td>
+ <td class="st" title="${st==='old'?'mit anderer Stimme oder anderen Einstellungen erzeugt':''}">${st==='done'?'✅':st==='old'?'🔄':'–'}</td><td class="act"><button data-play="${i}" ${W.clips[c.t]?'':'disabled'} aria-label="Anhören">▶</button> <button data-gen="${i}" class="y" aria-label="Neu erzeugen">↻</button></td></tr>`}
+function render(){if(!LIST.length)return;const f=$('#filter').value,cf=$('#catF').value,q=$('#search').value.trim().toLowerCase();
+ $('#rows').innerHTML=LIST.map((c,i)=>({c,i})).filter(({c})=>{const s=state(c);return(!cf||(cf==='@erz'?roleOf(c)==='erz':cf==='@lese'?roleOf(c)==='lese':c.c===cf))&&(!q||c.t.toLowerCase().includes(q))&&(f==='all'||(f==='missing'&&s!=='done')||(f==='done'&&s==='done')||(f==='edited'&&W.speak[c.t]))}).map(({c,i})=>rowHTML(c,i)).join('')||'<tr><td colspan="6">Keine Einträge.</td></tr>';stats()}
+function refreshRow(i){const tr=$(`#rows tr[data-i="${i}"]`);if(tr)tr.outerHTML=rowHTML(LIST[i],i);stats()}
+['#filter','#catF'].forEach(s=>$(s).addEventListener('change',render));$('#search').addEventListener('input',render);
+/* Einzelne Wörter, Silben und Antworten ohne Satzzeichen klingen mit Punkt am Ende natürlicher (fallende Betonung) */
+const speakText=c=>{const t=spoken(c.t);return /[.!?…:]$/.test(t)?t:t+'.'};
+async function genOne(c){const r=roleOf(c);W.clips[c.t]=await tts(speakText(c),r);W.by[c.t]=sig(r);persist()}
+$('#rows').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.play){play(W.clips[LIST[+b.dataset.play].t]);return}
+ if(b.dataset.gen){const i=+b.dataset.gen;b.disabled=true;b.textContent='…';try{await genOne(LIST[i]);refreshRow(i);play(W.clips[LIST[i].t])}catch(err){b.disabled=false;b.textContent='↻';msg('#msg2',netErr(err),'err')}}});
+$('#rows').addEventListener('change',e=>{const inp=e.target.closest('input[data-sp]');if(!inp)return;const c=LIST[+inp.dataset.sp],v=inp.value.trim();if(v&&v!==c.t)W.speak[c.t]=v;else delete W.speak[c.t];persist();stats()});
+
+/* ---------- Alle erzeugen ---------- */
+async function genMany(all){if(running)return;if(!key())return msg('#msg2','Bitte zuerst den API-Schlüssel in Schritt 1 eintragen.','err');
+ for(const r of['erz','lese'])if(!voiceOf(r))return msg('#msg2',`Bitte zuerst die ${RN[r]} in Schritt 1 wählen.`,'err');
+ const cf=$('#catF').value,inCat=c=>!cf||(cf==='@erz'?roleOf(c)==='erz':cf==='@lese'?roleOf(c)==='lese':c.c===cf);
+ const todo=LIST.filter(c=>inCat(c)&&(all||state(c)!=='done'));if(!todo.length)return msg('#msg2','Alles ist schon fertig. 🎉','ok');
+ if(all&&!confirmAll){confirmAll=true;$('#genAll').textContent='⚠️ Wirklich alle neu? Nochmal tippen';setTimeout(()=>{confirmAll=false;$('#genAll').textContent='↻ Alle neu erzeugen'},5000);return}
+ confirmAll=false;$('#genAll').textContent='↻ Alle neu erzeugen';
+ running=true;stopFlag=false;$('#stop').disabled=false;$('#genMissing').disabled=$('#genAll').disabled=true;W.meta={erz:cfg('erz'),lese:cfg('lese')};
+ let idx=0,ok=0,fail=0,fatal=null;msg('#msg2',`Erzeuge ${todo.length} Aufnahmen … Bitte die Seite offen lassen.`);
+ const worker=async()=>{while(!stopFlag&&!fatal&&idx<todo.length){const c=todo[idx++];try{await genOne(c);ok++;refreshRow(LIST.indexOf(c))}catch(e){fail++;if(e.fatal)fatal=e.message}
+   msg('#msg2',`Erzeuge … ${ok} fertig${fail?`, ${fail} Fehler`:''}, noch ${Math.max(0,todo.length-idx)}.`)}};
+ await Promise.all([worker(),worker()]);
+ running=false;$('#stop').disabled=true;$('#genMissing').disabled=$('#genAll').disabled=false;persist();render();
+ if(fatal)msg('#msg2','Abgebrochen: '+esc(fatal),'err');else if(stopFlag)msg('#msg2',`Gestoppt. ${ok} Aufnahmen erzeugt. Mit „Fehlende erzeugen“ geht es weiter.`);
+ else msg('#msg2',fail?`${ok} fertig, ${fail} fehlgeschlagen. Tippe nochmal auf „Fehlende erzeugen“.`:`Fertig! ${ok} Aufnahmen erzeugt. Jetzt reinhören (Schritt 3) und dann herunterladen (Schritt 4).`,fail?'err':'ok')}
+$('#genMissing').onclick=()=>genMany(false);$('#genAll').onclick=()=>genMany(true);$('#stop').onclick=()=>{stopFlag=true;$('#stop').disabled=true};
+document.querySelectorAll('button.test').forEach(b=>b.onclick=async()=>{const r=b.dataset.role;b.disabled=true;msg('#msg1',`Erzeuge Testsatz für die ${RN[r]} …`);
+ try{saveSettings();play(await tts($('#test_'+r).value,r));msg('#msg1',`So klingt die ${RN[r]}.`,'ok')}catch(e){msg('#msg1',netErr(e),'err')}b.disabled=false});
+$('#loadVoices').onclick=loadVoices;
+
+/* ---------- Datei ---------- */
+$('#dl').onclick=()=>{const clips={};LIST.forEach(c=>{if(W.clips[c.t])clips[c.t]=W.clips[c.t]});const n=Object.keys(clips).length;if(!n)return msg('#msg4','Es gibt noch keine Aufnahmen.','err');
+ const by={};Object.keys(clips).forEach(k=>{if(W.by[k])by[k]=W.by[k]});
+ const data=JSON.stringify({version:2,created:new Date().toISOString(),meta:W.meta,speak:W.speak,by,clips});const blob=new Blob([data],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stimmen.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+ msg('#msg4',`stimmen.json mit ${n} von ${LIST.length} Aufnahmen (${(blob.size/1048576).toFixed(1)} MB) wird heruntergeladen.${n<LIST.length?' Fehlende Texte spricht die App mit der Gerätestimme.':''}`,'ok')};
+function merge(j,overwrite){let n=0;if(j&&j.clips)for(const[k,v]of Object.entries(j.clips)){if(overwrite||!W.clips[k]){W.clips[k]=v;if(j.by&&j.by[k])W.by[k]=j.by[k];else delete W.by[k];n++}}
+ if(j&&j.speak)for(const[k,v]of Object.entries(j.speak))if(overwrite||!W.speak[k])W.speak[k]=v;return n}
+$('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const n=merge(JSON.parse(await f.text()),true);persist();render();msg('#msg4',`${n} Aufnahmen aus der Datei übernommen.`,'ok')}catch(err){msg('#msg4','Die Datei konnte nicht gelesen werden.','err')}e.target.value=''};
+$('#reset').onclick=()=>{if($('#reset').dataset.c!=='1'){$('#reset').dataset.c='1';$('#reset').textContent='⚠️ Wirklich löschen? Nochmal tippen';setTimeout(()=>{$('#reset').dataset.c='';$('#reset').textContent='🗑️ Alle Aufnahmen in diesem Browser löschen'},5000);return}
+ W={clips:{},speak:{},by:{},meta:{}};persist();render();$('#reset').dataset.c='';$('#reset').textContent='🗑️ Alle Aufnahmen in diesem Browser löschen';msg('#msg4','Gelöscht.','ok')};
+(()=>{const m=location.hostname.match(/^([^.]+)\.github\.io$/i),repo=location.pathname.split('/').filter(Boolean)[0];
+ $('#ghLink').href=m&&repo?`https://github.com/${m[1]}/${repo}/upload/main/audio`:'https://github.com/';if(!(m&&repo))$('#ghLink').textContent='GitHub (dein Repository → Add file → Upload files, Ordner audio)'})();
+
+/* ---------- Start: Liste aus der App holen ---------- */
+async function start(){loadSettings();const saved=await DB.get('work');if(saved&&saved.clips)W=Object.assign({clips:{},speak:{},by:{},meta:{}},saved);
+ const fr=$('#app');const grab=()=>{try{const f=fr.contentWindow;if(f&&f.BD_CLIPS){LIST=f.BD_CLIPS();try{f.speechSynthesis&&f.speechSynthesis.cancel()}catch(e){}return true}}catch(e){}return false};
+ let tries=0;await new Promise(ok=>{const t=setInterval(()=>{if(grab()||++tries>60){clearInterval(t);ok()}},250)});
+ if(!LIST.length){msg('#msg2','Die Texte der App konnten nicht geladen werden. Diese Seite muss im selben Ordner wie index.html liegen und über GitHub Pages (https://…github.io/…) geöffnet werden.','err');return}
+ $('#catF').innerHTML='<option value="">Alle Bereiche</option><option value="@erz">🎭 Alles der Erzählstimme</option><option value="@lese">📖 Alles der Lesestimme</option>'+[...new Set(LIST.map(c=>c.c))].map(c=>`<option>${esc(c)}</option>`).join('');
+ try{const r=await fetch('audio/stimmen.json',{cache:'no-cache'});if(r.ok){const n=merge(await r.json(),false);if(n){persist();msg('#msg2',`${n} vorhandene Aufnahmen von der Webseite übernommen. Neue Texte der App kannst du mit „Fehlende erzeugen“ ergänzen.`,'ok')}}}catch(e){}
+ render()}
+start();
+}
+</script>reiche</option>'+[...new Set(LIST.map(c=>c.c))].map(c=>`<option>${esc(c)}</option>`).join('');
+ try{const r=await fetch('audio/stimmen.json',{cache:'no-cache'});if(r.ok){const n=merge(await r.json(),false);if(n){persist();msg('#msg2',`${n} vorhandene Aufnahmen von der Webseite übernommen. Neue Texte der App kannst du mit „Fehlende erzeugen“ ergänzen.`,'ok')}}}catch(e){}
+ render()}
+start();
+}
+</script>
+</body>
+</html>
