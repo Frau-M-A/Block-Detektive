@@ -88,9 +88,9 @@ td input{font:inherit;font-size:14px;width:100%;padding:4px;border:2px solid #99
   <div class="voices">
    <div class="vcard" data-role="erz">
     <h3>🎭 Erzählstimme</h3>
-    <p class="small">Geschichte, Anleitungen, Tipps und Lob. Darf lebendig und freundlich klingen. Vorausgewählt: <b>Lola</b> (ID JudZUClAOU1jP3wA2eDG).</p>
+    <p class="small">Geschichte, Anleitungen, Tipps und Lob. Darf lebendig und freundlich klingen. Lola (ID JudZUClAOU1jP3wA2eDG) braucht einen bezahlten ElevenLabs-Tarif. Im kostenlosen Tarif eine Stimme mit ✅ wählen.</p>
     <label for="voice_erz">Stimme</label><select id="voice_erz"><option value="">– zuerst Stimmen laden –</option></select>
-    <label for="vid_erz">oder Voice-ID</label><input id="vid_erz" type="text" placeholder="Voice-ID" value="JudZUClAOU1jP3wA2eDG">
+    <label for="vid_erz">oder Voice-ID</label><input id="vid_erz" type="text" placeholder="Voice-ID (leer lassen, wenn oben gewählt)">
     <label for="speed_erz">Tempo: <span id="speed_erzV"></span></label><input id="speed_erz" type="range" min="0.7" max="1.2" step="0.05" value="1">
     <label for="stab_erz">Stabilität: <span id="stab_erzV"></span></label><input id="stab_erz" type="range" min="0" max="1" step="0.05" value="0.45">
     <label for="test_erz">Testsatz</label><input id="test_erz" type="text" value="Oh nein! Das Zeit-Portal ist kaputt. Hilf Lio, Mila und dem Roboterhund Bit!">
@@ -194,24 +194,28 @@ const netErr=e=>e.message==='Failed to fetch'?'Keine Verbindung zu ElevenLabs. P
 
 /* ---------- ElevenLabs ---------- */
 function apiError(status,body){let m='';try{const j=JSON.parse(body);m=j.detail?.message||j.detail?.status||(typeof j.detail==='string'?j.detail:JSON.stringify(j.detail||j))}catch(e){m=body.slice(0,200)}
+ if(/library voices/i.test(m))return'Diese Stimme stammt aus der ElevenLabs-„Voice Library“. Im kostenlosen ElevenLabs-Tarif dürfen solche Stimmen nicht über die Schnittstelle genutzt werden. Lösung: Tippe auf „Meine Stimmen laden“ und wähle eine Stimme mit ✅ (Standard-Stimme, kostenlos nutzbar) – oder wechsle zu einem bezahlten ElevenLabs-Tarif. ('+m+')';
  if(status===401)return'Der API-Schlüssel stimmt nicht oder hat nicht die nötigen Rechte. ('+m+')';
  if(status===402||/quota|credits/i.test(m))return'Dein ElevenLabs-Kontingent ist aufgebraucht. ('+m+')';
  if(status===429)return'ElevenLabs ist gerade ausgelastet oder es laufen zu viele Anfragen gleichzeitig. ('+m+')';
  return'Fehler '+status+': '+m}
 async function loadVoices(){if(!key())return msg('#msg1','Bitte zuerst den API-Schlüssel eintragen.','err');msg('#msg1','Lade Stimmen …');
  try{const r=await fetch(API+'/voices',{headers:{'xi-api-key':key()}});const t=await r.text();if(!r.ok)throw new Error(apiError(r.status,t));const j=JSON.parse(t);
-  const vs=(j.voices||[]).map(v=>{const L=v.labels||{};const info=[L.language,L.accent,L.gender,L.age,L.description||L.descriptive].filter(Boolean).join(', ');return{id:v.voice_id,name:v.name,info,de:[L.language,L.accent,L.locale].some(x=>/german|deutsch|^de(-|_|$)/i.test(String(x||'').trim()))}}).sort((a,b)=>b.de-a.de||a.name.localeCompare(b.name));
-  ['erz','lese'].forEach(r=>{const sel=$('#voice_'+r),cur=sel.value;sel.innerHTML=vs.map(v=>`<option value="${esc(v.id)}">${v.de?'🇩🇪 ':''}${esc(v.name)}${v.info?' – '+esc(v.info):''}</option>`).join('');if(vs.some(v=>v.id===cur))sel.value=cur});
-  saveSettings();render();msg('#msg1',`${vs.length} Stimmen geladen. Tipp: In der ElevenLabs „Voice Library“ findest du viele deutsche Stimmen. Nach „Add to my voices“ erscheinen sie hier.`,'ok')}
+  const vs=(j.voices||[]).map(v=>{const L=v.labels||{};const info=[L.language,L.accent,L.gender,L.age,L.description||L.descriptive].filter(Boolean).join(', ');return{id:v.voice_id,name:v.name,info,free:v.category==='premade',de:[L.language,L.accent,L.locale].some(x=>/german|deutsch|^de(-|_|$)/i.test(String(x||'').trim()))}}).sort((a,b)=>b.free-a.free||b.de-a.de||a.name.localeCompare(b.name));
+  ['erz','lese'].forEach(r=>{const sel=$('#voice_'+r),cur=sel.value;sel.innerHTML=vs.map(v=>`<option value="${esc(v.id)}">${v.free?'✅ ':''}${v.de?'🇩🇪 ':''}${esc(v.name)}${v.info?' – '+esc(v.info):''}</option>`).join('');if(vs.some(v=>v.id===cur))sel.value=cur});
+  saveSettings();render();msg('#msg1',`${vs.length} Stimmen geladen. ✅ = Standard-Stimme, auch im kostenlosen ElevenLabs-Tarif nutzbar. Alle anderen (z. B. aus der Voice Library) brauchen einen bezahlten Tarif. Das Feld „oder Voice-ID“ bitte leeren, wenn du eine Stimme aus der Liste wählst.`,'ok')}
  catch(e){msg('#msg1',netErr(e),'err')}}
 function b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 async function tts(text,role){const c=cfg(role);if(!key())throw new Error('Bitte zuerst den API-Schlüssel eintragen.');if(!c.voice)throw new Error(`Bitte zuerst die ${RN[role]} wählen.`);
  const body={text,model_id:c.model,voice_settings:{stability:c.stab,similarity_boost:.75,style:0,use_speaker_boost:true,speed:c.speed}};
- if(/_v2_5$/.test(c.model))body.language_code='de';
+ /* Sprache fest auf Deutsch stellen (verhindert englischen Akzent). Kennt ein Modell das nicht, wird ohne wiederholt. */
+ if(LANGOK[c.model]!==false)body.language_code='de';
  for(let attempt=0;;attempt++){const r=await fetch(`${API}/text-to-speech/${encodeURIComponent(c.voice)}?output_format=${c.fmt}`,{method:'POST',headers:{'xi-api-key':key(),'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify(body)});
-  if(r.ok)return b64(await r.arrayBuffer());const t=await r.text();
+  if(r.ok){if(body.language_code)LANGOK[c.model]=true;return b64(await r.arrayBuffer())}const t=await r.text();
+  if(body.language_code&&r.status>=400&&r.status<500&&/language/i.test(t)){LANGOK[c.model]=false;delete body.language_code;continue}
   if((r.status===429||r.status>=500)&&attempt<4&&!/quota/i.test(t)){await new Promise(ok=>setTimeout(ok,1500*(attempt+1)));continue}
   const e=new Error(apiError(r.status,t));e.fatal=[401,402,403,404,422].includes(r.status)||/quota/i.test(t);throw e}}
+const LANGOK={};
 const player=new Audio();
 function play(b){try{player.pause();player.src='data:audio/mpeg;base64,'+b;player.play().catch(()=>{})}catch(e){}}
 
