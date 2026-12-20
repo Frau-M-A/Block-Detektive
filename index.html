@@ -487,9 +487,11 @@ function spk(text){if(Array.isArray(text))text=text.map(nk).join('|');return`<bu
 function show(id){stopSpeech();if(G){clearTimeout(G.nextT);clearTimeout(G.readT)}document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);if(id==='map')renderMap();$('#ruler').style.display='none'}
 
 /* Sprache */
-let VOICE=null,VOICES=[];
+let VOICE=null,VOICES=[],VSIG='';
 function vScore(v){let s=0;if(/natural|online|premium|enhanced|neural|wavenet|erweitert/i.test(v.name))s+=10;if(/google/i.test(v.name))s+=4;if(/katja|anna|petra|marlene|vicki|helena|seraphina|amala|louisa|conrad|killian|florian/i.test(v.name))s+=2;if(/compact|espeak|eloquence/i.test(v.name))s-=6;if(!v.localService)s+=1;return s}
-function pickVoice(){try{VOICES=speechSynthesis.getVoices().filter(x=>/^de/i.test(x.lang)).sort((a,b)=>vScore(b)-vScore(a));VOICE=VOICES.find(v=>v.voiceURI===S.settings.voice)||VOICES[0]||null;if($('#settings').classList.contains('on'))renderSettings()}catch(e){}}
+function pickVoice(){try{VOICES=speechSynthesis.getVoices().filter(x=>/^de/i.test(x.lang)).sort((a,b)=>vScore(b)-vScore(a));VOICE=VOICES.find(v=>v.voiceURI===S.settings.voice)||VOICES[0]||null;
+ /* Einstellungen nur neu zeichnen, wenn sich die Stimmenliste wirklich geändert hat und gerade nicht ausgewählt wird (Edge meldet Stimmen mehrfach) */
+ const sig=VOICES.map(v=>v.voiceURI).join('|');if(sig!==VSIG){VSIG=sig;const a=document.activeElement;if($('#settings').classList.contains('on')&&!(a&&a.id==='vSel'))renderSettings()}}catch(e){}}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function utter(t,rate){const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';if(VOICE)u.voice=VOICE;u.rate=rate||S.settings.rate;u.pitch=S.settings.pitch;return u}
 /* ===== Sprachausgabe =====
